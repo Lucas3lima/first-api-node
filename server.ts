@@ -1,4 +1,10 @@
 import fastify from "fastify";
+import { validatorCompiler, serializerCompiler, type ZodTypeProvider, jsonSchemaTransform } from 'fastify-type-provider-zod';
+import { fastifySwagger } from '@fastify/swagger';
+import { createCourseRote } from "./src/routes/create-course.ts";
+import { getCoursesRoute } from "./src/routes/get-courses.ts";
+import { getCourseByIdRote } from "./src/routes/get-courses-by-id.ts";
+import scalarAPIReference from '@scalar/fastify-api-reference'
 
 
 const server = fastify({
@@ -11,17 +17,31 @@ const server = fastify({
             }
         }
     }
-})
+}).withTypeProvider<ZodTypeProvider>()
 
-const courses = [
-    { id: 1, title: 'Curso de Node.js'},
-    { id: 2, title: 'Curso de React'},
-    { id: 3, title: 'Curso de Java'},
-]
+if(process.env.NODE_ENV === 'development'){
+    server.register(fastifySwagger, {
+        openapi: {
+            info: {
+                title: 'Primeira API com Node.js',
+                version: '1.0.0'
+            }
+        },
+        transform: jsonSchemaTransform,
+    })
+    
+    server.register(scalarAPIReference,{
+        routePrefix: '/docs'
+    })
+}
 
-server.get('/courses',(request, reply) => {
-    return reply.send({ courses })
-})
+
+server.setSerializerCompiler(serializerCompiler)
+server.setValidatorCompiler(validatorCompiler)
+
+server.register(createCourseRote)
+server.register(getCoursesRoute)
+server.register(getCourseByIdRote)
 
 
 server.listen({port: 3333}).then(() => {

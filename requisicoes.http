@@ -1,1 +1,15 @@
 GET http://localhost:3333/courses
+
+
+###
+
+GET http://localhost:3333/courses/cb2fbcc3-b188-4daf-9b10-dd1b61d8811b
+
+###
+
+POST http://localhost:3333/courses
+Content-Type: application/json
+
+{
+    "title": "Novo título"
+}
